@@ -1,0 +1,47 @@
+# Workflow створено на основі шаблону "Python application"
+name: Python application
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install flake8 pytest pytest-cov coverage flask
+
+      - name: Lint with flake8
+        run: |
+          # зупиняємо збірку при синтаксичних помилках або невизначених іменах
+          flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+          # інші зауваження лише показуємо (exit-zero)
+          flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+
+      - name: Run Python # запускаємо програму з попередньої лабораторної
+        run: |
+          python ./Lab3/app.py
+
+      - name: Test Lab3 with pytest
+        working-directory: Lab3
+        run: pytest -v
+
+      - name: Test Lab4 with pytest
+        working-directory: Lab4
+        run: pytest -v

@@ -1,0 +1,39 @@
+name: Manual workflow
+
+on:
+  # ручний запуск з вхідним параметром
+  workflow_dispatch:
+    inputs:
+      name:
+        description: "Ім'я для привітання"
+        required: false
+        default: "Executer"
+  # запуск за розкладом: щосереди о 14:00 UTC (16:00 за київським часом влітку)
+  schedule:
+    - cron: "0 14 * * 3"
+
+jobs:
+  greeting:
+    name: Greeting
+    runs-on: ubuntu-latest
+    steps:
+      - name: Show trigger
+        run: echo "Запуск через ${{ github.event_name }}"
+
+      # крок виконується, лише коли передано ім'я, відмінне від значення за замовчуванням
+      - name: Send greeting
+        if: github.event.inputs.name != '' && github.event.inputs.name != 'Executer'
+        run: echo "Hello ${{ github.event.inputs.name }}"
+
+      # цей крок, навпаки, виконується лише з іменем за замовчуванням
+      - name: Default user
+        if: github.event.inputs.name == 'Executer'
+        run: echo "Ім'я не передано, використано значення за замовчуванням"
+
+  scheduled-only:
+    name: Only on schedule
+    runs-on: ubuntu-latest
+    # ціле завдання пропускається, якщо запуск не за розкладом
+    if: github.event_name == 'schedule'
+    steps:
+      - run: echo "Це завдання виконується лише за розкладом cron"

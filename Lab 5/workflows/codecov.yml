@@ -1,0 +1,42 @@
+name: Coverage
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+
+jobs:
+  coverage:
+    name: Tests and Codecov
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # встановлюємо Python пакети
+      - name: Install dependencies
+        run: pip install pytest coverage
+
+      - name: Run tests
+        run: |
+          cd Lab3
+          pytest -v
+
+      # генеруємо звіт
+      - name: Generate Report
+        run: |
+          cd Lab3
+          coverage run -m pytest
+          coverage report -m
+          coverage xml
+
+      # відсилаємо його в Codecov
+      - name: Upload Coverage to Codecov
+        uses: codecov/codecov-action@v5
+        with:
+          directory: Lab3/
+          token: ${{ secrets.CODECOV_TOKEN }}
+          fail_ci_if_error: true
